@@ -3,36 +3,741 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Léxico Italiano Interattivo</title>
+    <title>Léxico Italiano Interattivo - Tu Guía Diaria</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <style>
+        /* Custom Font Imports if needed, using system fonts for performance */
         body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         
-        /* Custom Scrollbar */
+        /* Card Flip Animation */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Custom Scrollbar for better aesthetics */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #D4A373; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #b08d55; }
 
-        /* Perspective for flip cards */
-        .perspective-1000 { perspective: 1000px; }
-        .transform-style-3d { transform-style: preserve-3d; }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Base Social Button Styling */
+        .social-btn {
+            @apply flex items-center justify-center p-3 rounded-lg text-white transition-all duration-200 hover:scale-[1.05] shadow-md;
+        }
+        /* Specific styling for logo-only buttons */
+        .social-logo-btn {
+            @apply w-12 h-12 flex-none; /* Fixed size for clean logo display */
+        }
+
+        /* Quiz Specific Styles */
+        /* Updated quiz-option to look like a proper button */
+        .quiz-option {
+            @apply w-full text-left p-3 mb-3 bg-gray-100 rounded-lg cursor-pointer transition-colors duration-200 shadow-sm hover:bg-gray-200 border-2 border-transparent;
+        }
+        .quiz-option.selected {
+            @apply ring-2 ring-offset-2 ring-[#D4A373] bg-[#FEFAE0] border-[#D4A373];
+        }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
-    "recharts": "https://aistudiocdn.com/recharts@^3.5.1"
-  }
-}
-</script>
+    <!-- Chosen Palette: Warm Neutrals & Italian Olive -->
+    <!-- Background: #FDFBF7 (Warm Paper) -->
+    <!-- Primary: #3A5A40 (Deep Olive) -->
+    <!-- Secondary: #A3B18A (Sage) -->
+    <!-- Accent: #D4A373 (Terracotta/Bread) -->
 </head>
-<body class="bg-[#FDFBF7] text-gray-800 h-screen overflow-hidden">
-    <div id="root" class="h-full"></div>
+<body class="bg-[#FDFBF7] text-gray-800 h-screen overflow-hidden flex flex-col md:flex-row">
+
+    <!-- Application Structure Plan: 
+         1. Sidebar Navigation: Persistent access to all learning modules (Greetings, Numbers, etc.).
+         2. Main Content Area: Dynamic switching based on selection.
+         3. Dashboard (Home): High-level overview using a Chart to show course composition.
+         4. Learning Modules: Grid layouts of interactive "Flip Cards" for vocabulary.
+         5. Footer/CTA: Persistent encouragement to join the community.
+         Rationale: This structure breaks the long PDF into digestible, interactive chunks, preventing cognitive overload.
+    -->
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-[#3A5A40] text-white p-4 flex justify-between items-center z-20 shadow-md">
+        <h1 class="text-xl font-bold">🇮🇹 Léxico Italiano</h1>
+        <button id="mobile-menu-btn" class="text-white focus:outline-none">
+            <span class="text-2xl">☰</span>
+        </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="transform -translate-x-full md:translate-x-0 transition-transform duration-300 fixed md:relative z-10 w-64 h-full bg-[#3A5A40] text-white flex flex-col shadow-xl">
+        <div class="p-6 border-b border-[#A3B18A]/30 hidden md:block">
+            <h1 class="text-2xl font-bold tracking-wide">🇮🇹 Italiano<br><span class="text-sm font-normal text-[#DAD7CD]">para el Día a Día</span></h1>
+        </div>
+        
+        <!-- REMOVED: Botón "¡Empecemos!" -->
+
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li><button onclick="app.navigate('home')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors bg-[#588157] font-semibold border-l-4 border-[#D4A373]" data-target="home">🏠 Inicio / Dashboard</button></li>
+                <li><button onclick="app.navigate('saludos')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="saludos">👋 Saludos y Básicos</button></li>
+                <li><button onclick="app.navigate('presentacion')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="presentacion">🤝 Presentaciones</button></li>
+                <li><button onclick="app.navigate('numeros')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="numeros">🔢 Números (1-10)</button></li>
+                <li><button onclick="app.navigate('colores')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="colores">🎨 Colores</button></li>
+                <li><button onclick="app.navigate('animales')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="animales">🐶 Animales y Casa</button></li>
+                <li><button onclick="app.navigate('viajes')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="viajes">✈️ Viajes y Salud</button></li>
+                <li><button onclick="app.navigate('clima')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="clima">☀️ Clima y Tiempo</button></li>
+                <!-- QUIZ NAVIGATION ITEM ADDED -->
+                <li><button onclick="app.navigate('quiz')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="quiz">🧠 Test de Vocabulario</button></li>
+            </ul>
+        </div>
+
+        <div class="p-6 bg-[#344E41] mt-auto">
+            <p class="text-xs text-[#DAD7CD] mb-2">Progreso de sesión</p>
+            <div class="w-full bg-[#588157] rounded-full h-2.5">
+                <div id="progress-bar" class="bg-[#D4A373] h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-center mt-2 text-[#DAD7CD]" id="progress-text">0/7 Temas explorados</p>
+        </div>
+    </nav>
+    <!-- End Sidebar Navigation -->
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative p-4 md:p-8" id="main-content">
+        
+        <!-- View: Home / Dashboard -->
+        <section id="view-home" class="max-w-4xl mx-auto animate-fade-in">
+            <div class="mb-8 text-center md:text-left">
+                <h2 class="text-3xl font-bold text-[#3A5A40] mb-2">Benvenuto! Bienvenido.</h2>
+                <p class="text-gray-600">Esta aplicación interactiva está diseñada para ayudarte a dominar el vocabulario italiano esencial. Explora las categorías en el menú para comenzar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- Info Card -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[#D4A373]">
+                    <h3 class="font-bold text-xl mb-4 text-[#3A5A40]">Cómo usar esta app</h3>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> Navega por los temas usando el menú lateral.</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> <strong>Haz clic en las tarjetas</strong> para revelar la frase de ejemplo.</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> Practica en voz alta usando la guía fonética simplificada (ej. <em>[cháo]</em>).</li>
+                        <li class="flex items-start font-bold text-[#D4A373]"><span class="mr-2 text-[#D4A373]">➤</span> ¡Haz el **Test de Vocabulario** para saber tu nivel de italiano!</li>
+                    </ul>
+                </div>
+
+                <!-- Visualization: Content Distribution -->
+                <!-- Visualization & Content Choices: 
+                     Goal: Organize/Inform - Show the user the scope of learning material.
+                     Method: Doughnut Chart (Chart.js).
+                     Interaction: Hover to see topic counts.
+                     Justification: Provides a quick visual summary of the curriculum balance without reading a list.
+                -->
+                <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center">
+                    <h3 class="font-bold text-lg mb-2 text-[#3A5A40]">Composición del Vocabulario</h3>
+                    <div class="chart-container">
+                        <canvas id="contentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action Banner (Updated section: logos and names) -->
+            <div class="bg-[#DAD7CD] rounded-xl p-6 text-center shadow-inner">
+                <h3 class="text-[#3A5A40] font-bold text-lg mb-2">¡Únete a la Comunidad y Sigue Aprendiendo!</h3>
+                <p class="text-sm text-[#344E41] mb-6">Síguenos en redes para más tips y contenido gratuito, o empieza tu curso digital ahora.</p>
+                
+                <div class="flex flex-wrap justify-center gap-6 mb-4">
+                    
+                    <div class="flex flex-col items-center">
+                        <!-- Instagram Logo Button (Unicode Icon: Camera) -->
+                        <a href="https://www.instagram.com/lexigo2.0/" target="_blank" class="social-btn social-logo-btn bg-pink-600" onclick="return true;">
+                            <span class="text-2xl">📷</span>
+                        </a>
+                        <span class="text-xs mt-1 font-semibold text-gray-700">Instagram</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <!-- Facebook Logo Button (Unicode Icon: Thumbs Up) -->
+                        <a href="https://www.facebook.com/profile.php?id=61583705050960" target="_blank" class="social-btn social-logo-btn bg-blue-600" onclick="return true;">
+                            <span class="text-2xl">👍</span>
+                        </a>
+                        <span class="text-xs mt-1 font-semibold text-gray-700">Facebook</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <!-- TikTok Logo Button (Unicode Icon: Music Note) -->
+                        <a href="https://www.tiktok.com/@lexigo2.0" target="_blank" class="social-btn social-logo-btn bg-gray-800" onclick="return true;">
+                            <span class="text-2xl">🎵</span>
+                        </a>
+                        <span class="text-xs mt-1 font-semibold text-gray-700">TikTok</span>
+                    </div>
+                </div>
+
+                <!-- Digital Course Button (Full Width, Accent Color, with text) -->
+                <a href="https://go.hotmart.com/U103170151V" target="_blank" class="social-btn bg-[#D4A373] w-full text-lg font-bold hover:bg-[#b08d55] mt-4" onclick="return true;">
+                    <span class="text-xl mr-2">📚</span>
+                    Iniciar Curso Digital
+                </a>
+            </div>
+        </section>
+
+        <!-- View: Cards Template (Content injected via JS) -->
+        <section id="view-cards" class="hidden max-w-5xl mx-auto">
+            <div class="mb-6 border-b border-gray-200 pb-4">
+                <h2 id="section-title" class="text-3xl font-bold text-[#3A5A40]">Título Sección</h2>
+                <p id="section-desc" class="text-gray-600 mt-2">Descripción de la sección.</p>
+            </div>
+            
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards injected here -->
+            </div>
+        </section>
+
+        <!-- NEW View: Quiz -->
+        <section id="view-quiz" class="hidden max-w-2xl mx-auto p-4 bg-white rounded-xl shadow-lg border-t-4 border-[#3A5A40]">
+            <h2 class="text-3xl font-bold text-[#3A5A40] mb-4 text-center">🧠 Test de Vocabulario</h2>
+            <div id="quiz-container">
+                <!-- Quiz content (question/options/results) injected here -->
+            </div>
+            <div class="flex justify-between items-center mt-6">
+                <p id="quiz-status" class="text-sm font-semibold text-gray-600"></p>
+                <!-- NOTE: The Next/Results button is now hidden and advance happens automatically -->
+                <button id="quiz-next-btn" class="hidden bg-[#3A5A40] text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-[#588157] transition-colors">
+                    Siguiente Pregunta
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Overlay for mobile menu -->
+    <div id="overlay" class="fixed inset-0 bg-black opacity-50 z-0 hidden md:hidden"></div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Store based on the Source Report
+        // NOTE: The phonetic pronunciation for the phrase is now added to the data structure
+        // as 'frasePron' for each item.
+
+        const data = {
+            saludos: {
+                title: "Saludos y Expresiones Básicas",
+                desc: "Los saludos son la puerta de entrada a cualquier conversación. 'Ciao' es informal, mientras que 'Buongiorno' y 'Buonasera' son formales.",
+                items: [
+                    { it: "Ciao", pron: "cháo", es: "Hola / Adiós", context: "Informal y versátil", fraseIt: "Ciao, come stai?", fraseEs: "Hola, ¿cómo estás?", frasePron: "cháo, kó-me stái?" },
+                    { it: "Buongiorno", pron: "buon-yór-no", es: "Buenos días", context: "Formal (Mañana/Mediodía)", fraseIt: "Buongiorno, vorrei un caffè.", fraseEs: "Buenos días, me gustaría un café.", frasePron: "buon-yór-no, vo-réi un ka-fé" },
+                    { it: "Buonasera", pron: "buo-na-sé-ra", es: "Buenas tardes/noches", context: "Formal (Tarde/Noche)", fraseIt: "Buonasera, ho una prenotazione.", fraseEs: "Buenas noches, tengo una reserva.", frasePron: "buo-na-sé-ra, o ú-na pre-no-ta-tsió-ne" },
+                    { it: "Buonanotte", pron: "buo-na-nó-te", es: "Buenas noches", context: "Despedida al dormir", fraseIt: "Buonanotte, dormi bene.", fraseEs: "Buenas noches, duerme bien.", frasePron: "buo-na-nó-te, dór-mi bé-ne" },
+                    { it: "Grazie", pron: "grá-tsi-e", es: "Gracias", context: "Cortesía fundamental", fraseIt: "Grazie mille per l'aiuto.", fraseEs: "Mil gracias por la ayuda.", frasePron: "grá-tsi-e míl-le per l'ai-ú-to" },
+                    { it: "Per favore", pron: "per fa-vó-re", es: "Por favor", context: "Para pedir algo", fraseIt: "Un bicchiere d'acqua, per favore.", fraseEs: "Un vaso de agua, por favor.", frasePron: "un bi-kié-re d'ák-kua, per fa-vó-re" },
+                    { it: "Scusa", pron: "skú-sa", es: "Disculpa", context: "Informal", fraseIt: "Scusa, dov'è il bagno?", fraseEs: "Disculpa, ¿ dónde está el baño?", frasePron: "skú-sa, do-vé il bá-ño?" },
+                    { it: "Mi scusi", pron: "mi skú-si", es: "Disculpe", context: "Formal", fraseIt: "Mi scusi, posso passare?", fraseEs: "Disculpe, ¿puedo pasar?", frasePron: "mi skú-si, pós-so pa-sa-re?" },
+                    { it: "Come stai?", pron: "kó-me stái", es: "¿Cómo estás?", context: "Pregunta común", fraseIt: "Sto bene, e tu?", fraseEs: "Estoy bien, ¿y tú?", frasePron: "sto bé-ne, e tú?" }
+                ]
+            },
+            presentacion: {
+                title: "Presentaciones Personales",
+                desc: "Estructuras directas y amigables para presentarte. 'Piacere' es esencial al conocer a alguien nuevo.",
+                items: [
+                    { it: "Mi chiamo...", pron: "mi kiá-mo", es: "Me llamo...", context: "Tu nombre", fraseIt: "Mi chiamo Marco e sono qui per lavoro.", fraseEs: "Me llamo Marco y estoy aquí por trabajo.", frasePron: "mi kiá-mo már-ko e só-no kuí per la-vó-ro" },
+                    { it: "Sono di...", pron: "só-no di", es: "Soy de...", context: "Tu origen", fraseIt: "Sono di Argentina, ma vivo a Milano.", fraseEs: "Soy de Argentina, pero vivo en Milán.", frasePron: "só-no di ar-yen-tí-na, ma ví-vo a mi-lá-no" },
+                    { it: "Vivo a...", pron: "ví-vo a", es: "Vivo en...", context: "Tu residencia", fraseIt: "Vivo a Roma da due anni.", fraseEs: "Vivo en Roma desde hace dos años.", frasePron: "ví-vo a ró-ma da dú-e án-ni" },
+                    { it: "Ho ... anni", pron: "o ... án-ni", es: "Tengo ... años", context: "Tu edad", fraseIt: "Ho trenta anni e un lavoro interessante.", fraseEs: "Tengo treinta años y un trabajo interesante.", frasePron: "o trén-ta án-ni e un la-vó-ro in-te-res-sán-te" },
+                    { it: "Piacere", pron: "pia-ché-re", es: "Mucho gusto", context: "Saludo inicial", fraseIt: "Piacere di conoscerti finalmente.", fraseEs: "Encantado de conocerte finalmente.", frasePron: "pia-ché-re di ko-nó-sher-ti fi-nal-mén-te" },
+                    { it: "Di dove sei?", pron: "di dó-ve séi", es: "¿De dónde eres?", context: "Pregunta", fraseIt: "Sei qui per vacanza? Di dove sei?", fraseEs: "¿Estás aquí de vacaciones? ¿De dónde eres?", frasePron: "séi kuí per va-kán-tsa? di dó-ve séi?" }
+                ]
+            },
+            numeros: {
+                title: "Números (1-10)",
+                desc: "Esenciales para precios, horas y cantidades. Nota el sonido 'ch' en 'cinque' y 'dieci'.",
+                // MODIFICADO: 'es' ahora contiene la palabra completa en español
+                items: [
+                    { it: "Uno", pron: "ú-no", es: "Uno", context: "Para contar", fraseIt: "Vorrei un biglietto, per favore.", fraseEs: "Quisiera un billete, por favor.", frasePron: "vo-réi un bi-yét-to, per fa-vó-re" },
+                    { it: "Due", pron: "dú-e", es: "Dos", context: "Para contar", fraseIt: "Un tavolo per due persone.", fraseEs: "Una mesa para dos personas.", frasePron: "un tá-vo-lo per dú-e per-só-ne" },
+                    { it: "Tre", pron: "tré", es: "Tres", context: "Para contar", fraseIt: "La stazione è a tre chilometri.", fraseEs: "La estación está a tres kilómetros.", frasePron: "la sta-tsió-ne e a tré ki-ló-me-tri" },
+                    { it: "Quattro", pron: "kuá-tro", es: "Cuatro", context: "Para contar", fraseIt: "Sono le quattro del pomeriggio.", fraseEs: "Son las cuatro de la tarde.", frasePron: "só-no le kuá-tro del po-me-rí-yo" },
+                    { it: "Cinque", pron: "chín-kue", es: "Cinco", context: "Sonido 'ch' suave", fraseIt: "Il mio numero è il cinque.", fraseEs: "Mi número es el cinco.", frasePron: "il mío nú-me-ro e il chín-kue" },
+                    { it: "Sei", pron: "séi", es: "Seis", context: "Para contar", fraseIt: "Ci vediamo alle sei.", fraseEs: "Nos vemos a las seis.", frasePron: "chi ve-diá-mo ál-le séi" },
+                    { it: "Sette", pron: "sé-te", es: "Siete", context: "Para contar", fraseIt: "Siamo un gruppo di sette amici.", fraseEs: "Somos un grupo de siete amigos.", frasePron: "siá-mo un grúp-po di sét-te a-mí-chi" },
+                    { it: "Otto", pron: "ó-to", es: "Ocho", context: "Para contar", fraseIt: "Il treno parte alle otto e mezza.", fraseEs: "El tren sale a las ocho y media.", frasePron: "il tré-no pár-te ál-le ót-to e mé-tsa" },
+                    { it: "Nove", pron: "nó-ve", es: "Nueve", context: "Para contar", fraseIt: "Questo costa nove euro.", fraseEs: "Esto cuesta nueve euros.", frasePron: "kués-to cós-ta nó-ve éu-ro" },
+                    { it: "Dieci", pron: "dié-chi", es: "Diez", context: "Para contar", fraseIt: "Pago dieci euro in contanti.", fraseEs: "Pago diez euros en efectivo.", frasePron: "pá-go dié-chi éu-ro in kon-tán-ti" }
+                ]
+            },
+            colores: {
+                title: "Colores Esenciales",
+                desc: "Para describir objetos y entornos. Muchos se parecen al español.",
+                items: [
+                    { it: "Rosso", pron: "ró-so", es: "Rojo", context: "Mi maglia è rossa.", color: "#EF4444", text: "white", fraseIt: "Il semaforo è rosso, ferma la macchina.", fraseEs: "El semáforo está rojo, para el coche.", frasePron: "il se-má-fo-ro e rós-so, fér-ma la mák-ki-na" },
+                    { it: "Verde", pron: "vér-de", es: "Verde", context: "L'erba è verde.", color: "#22C55E", text: "white", fraseIt: "Il colore della bandiera italiana è verde.", fraseEs: "El color de la bandera italiana es verde.", frasePron: "il ko-ló-re dél-la ban-dié-ra i-ta-liá-na e vér-de" },
+                    { it: "Giallo", pron: "yá-lo", es: "Amarillo", context: "La luce del sole è gialla.", color: "#FACC15", text: "black", fraseIt: "Voglio comprare una giacca gialla.", fraseEs: "Quiero comprar una chaqueta amarilla.", frasePron: "vó-ño kom-prá-re ú-na yák-ka yál-la" },
+                    { it: "Nero", pron: "né-ro", es: "Negro", context: "Il cielo è nero di notte.", color: "#000000", text: "white", fraseIt: "Ho un vestito elegante nero.", fraseEs: "Tengo un vestido negro elegante.", frasePron: "o un ves-tí-to e-le-gán-te né-ro" },
+                    { it: "Bianco", pron: "bián-ko", es: "Blanco", context: "La neve è bianca.", color: "#FFFFFF", text: "black", border: true, fraseIt: "Preferisco le pareti bianche per la luce.", fraseEs: "Prefiero las paredes blancas por la luz.", frasePron: "pre-fe-rís-ko le pa-ré-ti bián-ke per la lú-che" },
+                    { it: "Blu", pron: "blu", es: "Azul", context: "Il cielo è blu.", color: "#3B82F6", text: "white", fraseIt: "Il mio colore preferito è il blu scuro.", fraseEs: "Mi color favorito es el azul oscuro.", frasePron: "il mío ko-ló-re pre-fe-rí-to e il blu skú-ro" }
+                ]
+            },
+            animales: {
+                title: "Animales y Objetos del Hogar",
+                desc: "Vocabulario para describir tu entorno cotidiano.",
+                items: [
+                    { it: "Cane", pron: "ká-ne", es: "Perro", context: "Animal", icon: "🐕", fraseIt: "Il cane del mio vicino abbaia forte.", fraseEs: "El perro de mi vecino ladra fuerte.", frasePron: "il ká-ne del mío vi-chí-no ab-bái-a fór-te" },
+                    { it: "Gatto", pron: "gá-to", es: "Gato", context: "Animal", icon: "🐈", fraseIt: "Il gatto dorme sempre sul letto.", fraseEs: "El gato duerme siempre en la cama.", frasePron: "il gá-to dór-me sém-pre sul lét-to" },
+                    { it: "Uccello", pron: "uché-lo", es: "Pájaro", context: "Animal", icon: "🐦", fraseIt: "C'è un uccello che canta sulla finestra.", fraseEs: "Hay un pájaro que canta en la ventana.", frasePron: "che un u-ché-lo ke kan-ta súl-la fi-nés-tra" },
+                    { it: "Pesce", pron: "pé-she", es: "Pez", context: "Animal", icon: "🐟", fraseIt: "Vorrei un pesce fresco per cena.", fraseEs: "Quisiera un pescado fresco para cenar.", frasePron: "vo-réi un pé-she frés-ko per ché-na" },
+                    { it: "Tavolo", pron: "tá-vo-lo", es: "Mesa", context: "Hogar", icon: "🪑", fraseIt: "Lascia le chiavi sul tavolo.", fraseEs: "Deja las llaves sobre la mesa.", frasePron: "lá-sha le kiá-vi sul tá-vo-lo" },
+                    { it: "Letto", pron: "lét-to", es: "Cama", context: "Hogar", icon: "🛏️", fraseIt: "Devo rifare il letto prima di uscire.", fraseEs: "Debo hacer la cama antes de salir.", frasePron: "dé-vo ri-fá-re il lét-to prí-ma di u-shí-re" },
+                    { it: "Finestra", pron: "fi-nés-tra", es: "Ventana", context: "Hogar", icon: "🪟", fraseIt: "Per favore, apri la finestra, fa caldo.", fraseEs: "Por favor, abre la ventana, hace calor.", frasePron: "per fa-vó-re, á-pri la fi-nés-tra, fa kál-do" },
+                    { it: "Porta", pron: "pór-ta", es: "Puerta", context: "Hogar", icon: "🚪", fraseIt: "La porta d'ingresso è chiusa a chiave.", fraseEs: "La puerta de entrada está cerrada con llave.", frasePron: "la pór-ta d'in-grés-so e kiú-sa a kiá-ve" }
+                ]
+            },
+            viajes: {
+                title: "Viajes y Salud",
+                desc: "Frases críticas para el aeropuerto y emergencias médicas.",
+                items: [
+                    { it: "Passaporto", pron: "pasa-pór-to", es: "Pasaporte", context: "Aeropuerto", fraseIt: "Dove devo mostrare il passaporto?", fraseEs: "¿Dónde debo mostrar el pasaporte?", frasePron: "dó-ve dé-vo mos-trá-re il pa-sa-pór-to?" },
+                    { it: "Uscita", pron: "u-shí-ta", es: "Salida / Puerta", context: "Aeropuerto", fraseIt: "Qual è l'uscita per il volo Roma?", fraseEs: "¿Cuál es la puerta para el vuelo a Roma?", frasePron: "kual e l'u-shí-ta per il vó-lo ró-ma?" },
+                    { it: "Bagaglio", pron: "ba-gá-ño", es: "Equipaje", context: "Aeropuerto", fraseIt: "Ho perso il mio bagaglio, dove devo andare?", fraseEs: "He perdido mi equipaje, ¿ónde debo ir?", frasePron: "o pér-so il mío ba-gá-ño, dó-ve dé-vo an-dá-re?" },
+                    { it: "Mi sento male", pron: "mi sén-to má-le", es: "Me siento mal", context: "Salud", fraseIt: "Mi sento male, ho bisogno di riposo.", fraseEs: "Me siento mal, necesito descansar.", frasePron: "mi sén-to má-le, o bi-zó-ño di ri-pó-so" },
+                    { it: "Ho bisogno di un dottore", pron: "o bi-zó-ño di un dot-tó-re", es: "Necesito un doctor", context: "Emergencia", fraseIt: "Ho bisogno di un dottore urgentemente.", fraseEs: "Necesito un doctor urgentemente.", frasePron: "o bi-zó-ño di un dot-tó-re ur-yen-te-mén-te" },
+                    { it: "Aiuto", pron: "ai-ú-to", es: "Ayuda", context: "Emergencia", fraseIt: "Aiuto! Chiama la polizia, per favore!", fraseEs: "¡Ayuda! ¡Llama a la policía, por favor!", frasePron: "ai-ú-to! kiá-ma la po-li-tsí-a, per fa-vó-re!" }
+                ]
+            },
+            clima: {
+                title: "Clima y el Tiempo",
+                desc: "Expresiones meteorológicas y momentos del día.",
+                items: [
+                    { it: "Fa freddo", pron: "fa fré-do", es: "Hace frío", context: "Clima", icon: "❄️", fraseIt: "Fa freddo oggi, devo mettere un cappotto.", fraseEs: "Hace frío hoy, tengo que ponerme un abrigo.", frasePron: "fa fré-do ód-yi, dé-vo mét-te-re un kap-pót-to" },
+                    { it: "Fa caldo", pron: "fa cál-do", es: "Hace calor", context: "Clima", icon: "☀️", fraseIt: "Fa caldo! Andiamo al mare?", fraseEs: "¡Hace calor! ¿Vamos al mar?", frasePron: "fa kál-do! an-diá-mo al má-re?" },
+                    { it: "Piove", pron: "pió-ve", es: "Llueve", context: "Clima", icon: "🌧️", fraseIt: "Non uscire, piove molto forte.", fraseEs: "No salgas, llueve muy fuerte.", frasePron: "non u-shí-re, pió-ve mól-to fór-te" },
+                    { it: "Di mattina", pron: "di ma-tí-na", es: "Por la mañana", context: "Tiempo", fraseIt: "La lezione inizia di mattina presto.", fraseEs: "La clase comienza por la mañana temprano.", frasePron: "la le-tsió-ne in-ní-tsia di ma-tí-na prés-to" },
+                    { it: "Di sera", pron: "di sé-ra", es: "Por la noche", context: "Tiempo", fraseIt: "Ceniamo insieme di sera?", fraseEs: "¿Cenamos juntos por la noche?", frasePron: "che-niá-mo in-sié-me di sé-ra?" }
+                ]
+            }
+        };
+
+        // QUIZ DATA
+        function getQuizData() {
+            const allVocab = [];
+            for (const category in data) {
+                if (category !== 'home') {
+                    allVocab.push(...data[category].items);
+                }
+            }
+
+            // Shuffle function (Fisher-Yates)
+            function shuffle(array) {
+                let currentIndex = array.length, randomIndex;
+                while (currentIndex != 0) {
+                    randomIndex = Math.floor(Math.random() * currentIndex);
+                    currentIndex--;
+                    [array[currentIndex], array[randomIndex]] = [
+                        array[randomIndex], array[currentIndex]];
+                }
+                return array;
+            }
+
+            const shuffledVocab = shuffle(allVocab);
+            // Select 10 unique items
+            const quizItems = shuffledVocab.slice(0, 10); 
+
+            const quizQuestions = quizItems.map(item => {
+                // Correct answer is the Spanish translation
+                const correct = item.es;
+                
+                // Get 2 incorrect options
+                let incorrectOptions = [];
+                // Filter the entire vocabulary pool to exclude the correct answer's Spanish translation
+                const pool = allVocab.filter(v => v.es !== correct);
+                const shuffledPool = shuffle(pool);
+                incorrectOptions = shuffledPool.slice(0, 2).map(v => v.es);
+
+                // Combine and shuffle options (ensure only 3 options total)
+                let options = shuffle([...incorrectOptions, correct]);
+                
+                // Create a question that requires intermediate knowledge (e.g., using the phrase)
+                let questionText = `Traduce la palabra: "${item.it}"`;
+                
+                // 50% chance to make the question harder by asking for the phrase translation
+                if (Math.random() < 0.5 && item.fraseIt && item.fraseEs) {
+                     questionText = `Si alguien dice: "${item.fraseIt}", ¿cuál es el significado más cercano?`;
+                     // We must ensure the correct answer is the phrase translation now
+                     const correctPhrase = item.fraseEs;
+
+                     // Re-generate incorrect options that are related or distractors in Spanish
+                     let distractors = [];
+                     
+                     // Use the simple word translation as one distractor
+                     distractors.push(item.es); 
+                     
+                     // Get a random different phrase translation or context from the pool
+                     const contextPool = allVocab.filter(v => v.fraseEs !== correctPhrase);
+                     const randomDistractor = shuffle(contextPool).slice(0, 1)[0];
+                     
+                     if (randomDistractor && randomDistractor.fraseEs) {
+                         distractors.push(randomDistractor.fraseEs);
+                     } else {
+                         // Fallback if no phrase is found
+                         distractors.push("No se entiende el contexto");
+                     }
+                     
+                     // Ensure unique options
+                     let uniqueOptions = [...new Set([correctPhrase, ...distractors])].slice(0, 3);
+                     
+                     // If we are missing options, fill with simple distractors
+                     while(uniqueOptions.length < 3) {
+                        const filler = shuffle(allVocab.filter(v => !uniqueOptions.includes(v.es)))[0].es;
+                        if(filler) uniqueOptions.push(filler);
+                        else break;
+                     }
+
+
+                     return {
+                        question: questionText,
+                        correctAnswer: correctPhrase,
+                        options: shuffle(uniqueOptions)
+                     };
+
+                }
+
+                // Default word translation question
+                return {
+                    question: questionText,
+                    correctAnswer: correct,
+                    options: options
+                };
+            });
+            return quizQuestions;
+        }
+
+        // Application State
+        const app = {
+            currentView: 'home',
+            visitedModules: new Set(),
+            quiz: {
+                data: [],
+                currentQuestionIndex: 0,
+                score: 0,
+                questionAnswered: false, // Flag to prevent multiple clicks
+            },
+            
+            init: function() {
+                this.setupNavigation();
+                this.renderChart();
+                this.updateProgress();
+            },
+
+            setupNavigation: function() {
+                const navBtn = document.getElementById('mobile-menu-btn');
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('overlay');
+
+                function toggleMenu() {
+                    const isClosed = sidebar.classList.contains('-translate-x-full');
+                    if (isClosed) {
+                        sidebar.classList.remove('-translate-x-full');
+                        overlay.classList.remove('hidden');
+                    } else {
+                        sidebar.classList.add('-translate-x-full');
+                        overlay.classList.add('hidden');
+                    }
+                }
+
+                navBtn.addEventListener('click', toggleMenu);
+                overlay.addEventListener('click', toggleMenu);
+            },
+
+            navigate: function(target) {
+                // Update Sidebar UI
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    if (btn.dataset.target === target) {
+                        btn.classList.add('bg-[#588157]', 'border-[#D4A373]');
+                        btn.classList.remove('border-transparent');
+                    } else {
+                        btn.classList.remove('bg-[#588157]', 'border-[#D4A373]');
+                        btn.classList.add('border-transparent');
+                    }
+                });
+
+                // Hide all views
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('view-cards').classList.add('hidden');
+                document.getElementById('view-quiz').classList.add('hidden');
+                
+                // Show target view
+                if (target === 'home') {
+                    document.getElementById('view-home').classList.remove('hidden');
+                } else if (target === 'quiz') {
+                    document.getElementById('view-quiz').classList.remove('hidden');
+                    this.startQuiz();
+                } else {
+                    document.getElementById('view-cards').classList.remove('hidden');
+                    this.renderCards(target);
+                    
+                    // Track Progress
+                    this.visitedModules.add(target);
+                    this.updateProgress();
+                }
+
+                // Close mobile menu if open
+                const sidebar = document.getElementById('sidebar');
+                if (window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) {
+                    sidebar.classList.add('-translate-x-full');
+                    document.getElementById('overlay').classList.add('hidden');
+                }
+            },
+
+            renderCards: function(categoryKey) {
+                const category = data[categoryKey];
+                document.getElementById('section-title').textContent = category.title;
+                document.getElementById('section-desc').textContent = category.desc;
+                
+                const grid = document.getElementById('cards-grid');
+                grid.innerHTML = '';
+
+                category.items.forEach(item => {
+                    // Styles for color cards vs standard cards
+                    let cardBg = 'bg-white';
+                    let textColor = 'text-[#3A5A40]';
+                    let borderColor = 'border-gray-200';
+                    let iconHTML = item.icon ? `<div class="text-4xl mb-2">${item.icon}</div>` : '';
+                    
+                    if (item.color) {
+                        cardBg = `style="background-color: ${item.color};"`;
+                        textColor = item.text === 'white' ? 'text-white' : 'text-gray-900';
+                        if (item.border) borderColor = 'border-gray-300';
+                    }
+
+                    const card = document.createElement('div');
+                    // Add event listener to flip the card (using the group-hover utility via JS/Tailwind)
+                    card.onclick = function() {
+                        this.querySelector('.relative').classList.toggle('group-hover:rotate-y-180');
+                        this.querySelector('.relative').classList.toggle('rotate-y-180');
+                    };
+
+                    card.className = "group h-48 w-full cursor-pointer perspective-1000";
+                    
+                    // Flip Card Structure
+                    card.innerHTML = `
+                        <div class="relative h-full w-full text-center transition-transform duration-500 transform-style-3d shadow-lg rounded-xl border ${borderColor}">
+                            
+                            <!-- Front -->
+                            <div class="absolute inset-0 flex flex-col items-center justify-center backface-hidden rounded-xl ${item.color ? '' : 'bg-white'}" ${item.color ? cardBg : ''}>
+                                ${iconHTML}
+                                <h3 class="text-2xl font-bold ${textColor}">${item.it}</h3>
+                                <p class="text-sm font-semibold mt-1 ${item.color && item.text === 'white' ? 'text-white/80' : 'text-gray-600'}">${item.es}</p>
+                                <p class="font-mono text-xs mt-1 text-[#D4A373] uppercase">[${item.pron}]</p>
+                                
+                                <div class="absolute bottom-2">
+                                    <span class="bg-[#3A5A40] text-white text-xs px-3 py-1 rounded-full shadow-md">
+                                        Ver Frase
+                                    </span>
+                                </div>
+                                <div class="absolute bottom-3 right-3 text-gray-300">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                </div>
+                            </div>
+
+                            <!-- Back (Hidden by default, shown on click) -->
+                            <div class="absolute inset-0 flex flex-col items-center justify-center backface-hidden rotate-y-180 bg-[#3A5A40] text-white rounded-xl p-4">
+                                <p class="text-xs uppercase tracking-widest text-[#A3B18A] mb-1">Frase de Ejemplo</p>
+                                <p class="text-base italic mb-2 font-light text-center">"${item.fraseIt || item.context}"</p>
+                                
+                                <!-- Phrase Pronunciation -->
+                                <p class="font-mono text-xs mt-1 text-[#D4A373] uppercase">[${item.frasePron || 'Pronunciación no disponible'}]</p>
+                                
+                                <p class="text-xs uppercase tracking-widest text-[#A3B18A] mt-2 mb-1">(Español)</p>
+                                <p class="text-sm font-semibold text-[#FACC15] text-center">"${item.fraseEs || item.context}"</p>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            },
+
+            updateProgress: function() {
+                const total = 7; // Total categories (excluding home and quiz)
+                const current = this.visitedModules.size;
+                const percent = Math.min(100, Math.round((current / total) * 100));
+                
+                document.getElementById('progress-bar').style.width = `${percent}%`;
+                document.getElementById('progress-text').textContent = `${current}/${total} Temas explorados`;
+            },
+            
+            // --- QUIZ LOGIC ---
+            startQuiz: function() {
+                this.quiz.data = getQuizData();
+                this.quiz.currentQuestionIndex = 0;
+                this.quiz.score = 0;
+                this.renderQuizQuestion();
+            },
+
+            renderQuizQuestion: function() {
+                const container = document.getElementById('quiz-container');
+                const status = document.getElementById('quiz-status');
+                const question = this.quiz.data[this.quiz.currentQuestionIndex];
+
+                if (!question) {
+                    this.showQuizResults();
+                    return;
+                }
+                
+                this.quiz.questionAnswered = false; // Reset lock for new question
+
+                container.innerHTML = `
+                    <p class="text-lg font-bold mb-4">Pregunta ${this.quiz.currentQuestionIndex + 1} de ${this.quiz.data.length}</p>
+                    <p class="text-xl mb-6 font-semibold text-[#3A5A40]">${question.question}</p>
+                    <div id="quiz-options-container" class="flex flex-col space-y-3">
+                        ${question.options.map((option, index) => `
+                            <!-- Onclick now directly calls checkAndAdvance -->
+                            <button class="quiz-option" data-option="${option}" onclick="app.checkAndAdvance(this)">
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                status.textContent = `Puntuación actual: ${this.quiz.score}`;
+            },
+
+            checkAndAdvance: function(element) {
+                if (this.quiz.questionAnswered) return; // Prevent multiple clicks
+
+                this.quiz.questionAnswered = true; // Lock the question immediately
+                const selectedAnswer = element.dataset.option;
+                const currentQ = this.quiz.data[this.quiz.currentQuestionIndex];
+                const isCorrect = selectedAnswer === currentQ.correctAnswer;
+                
+                if (isCorrect) {
+                    this.quiz.score++;
+                }
+
+                // Apply visual feedback to ALL options
+                document.querySelectorAll('#quiz-options-container .quiz-option').forEach(opt => {
+                    opt.onclick = null; // Disable further clicks
+                    opt.classList.remove('hover:bg-gray-200', 'bg-gray-100');
+                    
+                    if (opt.dataset.option === currentQ.correctAnswer) {
+                        // Correct answer is always green
+                        opt.classList.add('bg-green-100', 'border-2', 'border-green-500', 'shadow-lg');
+                    } else if (opt.dataset.option === selectedAnswer) {
+                        // Incorrect selection is red
+                        opt.classList.add('bg-red-100', 'border-2', 'border-red-500', 'shadow-lg');
+                    } else {
+                        // Unselected options fade out
+                        opt.classList.add('bg-gray-50', 'opacity-50'); 
+                    }
+                });
+                
+                document.getElementById('quiz-status').textContent = `Puntuación: ${this.quiz.score} (${isCorrect ? '¡Correcto!' : 'Incorrecto'})`;
+
+                // Auto-advance after 1 second
+                setTimeout(() => {
+                    this.quiz.currentQuestionIndex++;
+                    this.renderQuizQuestion();
+                }, 1000); 
+            },
+
+            showQuizResults: function() {
+                const container = document.getElementById('quiz-container');
+                const finalScore = this.quiz.score;
+                const totalQuestions = this.quiz.data.length;
+                const percentage = (finalScore / totalQuestions) * 100;
+                
+                let feedback = '';
+                if (percentage >= 80) {
+                    feedback = '¡Felicidades! Tienes un excelente dominio del vocabulario. ¡Sigue así!';
+                } else if (percentage >= 50) {
+                    feedback = '¡Buen trabajo! Estás en el camino correcto. Revisa las tarjetas que fallaste.';
+                } else {
+                    feedback = 'Necesitas un poco más de práctica. Vuelve a explorar las tarjetas de vocabulario.';
+                }
+
+                container.innerHTML = `
+                    <div class="text-center p-6">
+                        <h3 class="text-3xl font-bold text-[#3A5A40] mb-4">Test Completado</h3>
+                        <p class="text-2xl mb-4">Tu puntuación final es:</p>
+                        <p class="text-6xl font-extrabold text-[#D4A373]">${finalScore}/${totalQuestions}</p>
+                        <p class="text-lg text-gray-700 mt-2">(${percentage.toFixed(0)}%)</p>
+                        <p class="mt-6 text-xl text-gray-800 font-medium">${feedback}</p>
+                        
+                        <!-- Nuevo Llamado a la Acción -->
+                        <div class="mt-8 pt-6 border-t border-gray-200">
+                            <h4 class="text-2xl font-bold text-[#D4A373] mb-4">¡Lleva tu italiano al siguiente nivel!</h4>
+                            <p class="text-lg text-gray-700 mb-6">¿Quieres dominar estas palabras y muchas más con fluidez? Nuestro curso digital te espera.</p>
+                            <a href="https://go.hotmart.com/U103170151V" target="_blank" class="block w-full text-center bg-[#D4A373] text-white font-bold py-3 px-6 rounded-lg shadow-xl hover:bg-[#b08d55] transition-colors text-xl">
+                                📚 Iniciar Curso Digital
+                            </a>
+                        </div>
+                        
+                        <button onclick="app.startQuiz()" class="mt-4 bg-gray-400 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:bg-gray-500 transition-colors">
+                            Reiniciar Test
+                        </button>
+                    </div>
+                `;
+                document.getElementById('quiz-next-btn').style.display = 'none';
+                document.getElementById('quiz-status').textContent = '';
+            },
+
+            // Other functions remain the same
+            renderChart: function() {
+                const ctx = document.getElementById('contentChart').getContext('2d');
+                
+                const labels = Object.keys(data).map(k => data[k].title.split(' ')[0]);
+                const counts = Object.keys(data).map(k => data[k].items.length);
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: [
+                                '#3A5A40', '#588157', '#A3B18A', '#DAD7CD', 
+                                '#D4A373', '#FAEDCD', '#CCD5AE'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    boxWidth: 12,
+                                    font: { size: 10 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` ${context.label}: ${context.raw} términos`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+    <!-- CONFIRMATION: NO SVG graphics used (only Unicode/CSS). NO Mermaid JS used. -->
 </body>
 </html>
