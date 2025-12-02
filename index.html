@@ -19,8 +19,8 @@
         /* Custom Scrollbar for better aesthetics */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #D4A373; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #b08d55; }
+        ::-webkit-scrollbar-thumb { background: #CD212A; border-radius: 4px; } /* Red Scrollbar */
+        ::-webkit-scrollbar-thumb:hover { background: #A51A22; }
 
         /* Chart Container Strict Styling */
         .chart-container {
@@ -48,68 +48,71 @@
         }
 
         /* Quiz Specific Styles */
-        /* Updated quiz-option to look like a proper button */
         .quiz-option {
-            @apply w-full text-left p-3 mb-3 bg-gray-100 rounded-lg cursor-pointer transition-colors duration-200 shadow-sm hover:bg-gray-200 border-2 border-transparent;
+            @apply w-full text-left p-3 mb-3 bg-white rounded-lg cursor-pointer transition-colors duration-200 shadow-sm hover:bg-gray-100 border-2 border-gray-100;
         }
         .quiz-option.selected {
-            @apply ring-2 ring-offset-2 ring-[#D4A373] bg-[#FEFAE0] border-[#D4A373];
+            @apply ring-2 ring-offset-2 ring-[#CD212A] bg-red-50 border-[#CD212A];
+        }
+
+        /* Heartbeat Animation for CTA Buttons */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 10px 15px -3px rgba(205, 33, 42, 0.4); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 2s infinite ease-in-out;
         }
     </style>
-    <!-- Chosen Palette: Warm Neutrals & Italian Olive -->
-    <!-- Background: #FDFBF7 (Warm Paper) -->
-    <!-- Primary: #3A5A40 (Deep Olive) -->
-    <!-- Secondary: #A3B18A (Sage) -->
-    <!-- Accent: #D4A373 (Terracotta/Bread) -->
+    <!-- Chosen Palette: Italian Flag (Tricolore) -->
+    <!-- Background: #F9FAFB (Cool White/Gray) -->
+    <!-- Primary Green: #008C45 (Italian Flag Green) -->
+    <!-- Accent Red: #CD212A (Italian Flag Red) -->
 </head>
-<body class="bg-[#FDFBF7] text-gray-800 h-screen overflow-hidden flex flex-col md:flex-row">
-
-    <!-- Application Structure Plan: 
-         1. Sidebar Navigation: Persistent access to all learning modules (Greetings, Numbers, etc.).
-         2. Main Content Area: Dynamic switching based on selection.
-         3. Dashboard (Home): High-level overview using a Chart to show course composition.
-         4. Learning Modules: Grid layouts of interactive "Flip Cards" for vocabulary.
-         5. Footer/CTA: Persistent encouragement to join the community.
-         Rationale: This structure breaks the long PDF into digestible, interactive chunks, preventing cognitive overload.
-    -->
+<body class="bg-[#F9FAFB] text-gray-800 h-screen overflow-hidden flex flex-col md:flex-row">
 
     <!-- Mobile Header -->
-    <header class="md:hidden bg-[#3A5A40] text-white p-4 flex justify-between items-center z-20 shadow-md">
+    <header class="md:hidden bg-[#008C45] text-white p-4 flex justify-between items-center z-20 shadow-md">
         <h1 class="text-xl font-bold">🇮🇹 Léxico Italiano</h1>
-        <button id="mobile-menu-btn" class="text-white focus:outline-none">
-            <span class="text-2xl">☰</span>
+        <button id="mobile-menu-btn" class="animate-heartbeat bg-[#CD212A] hover:bg-[#A51A22] text-white px-4 py-2 rounded-lg font-bold shadow-md transition-all active:scale-95 flex items-center gap-2">
+            EMPEZAR
         </button>
     </header>
 
     <!-- Sidebar Navigation -->
-    <nav id="sidebar" class="transform -translate-x-full md:translate-x-0 transition-transform duration-300 fixed md:relative z-10 w-64 h-full bg-[#3A5A40] text-white flex flex-col shadow-xl">
-        <div class="p-6 border-b border-[#A3B18A]/30 hidden md:block">
-            <h1 class="text-2xl font-bold tracking-wide">🇮🇹 Italiano<br><span class="text-sm font-normal text-[#DAD7CD]">para el Día a Día</span></h1>
+    <nav id="sidebar" class="transform -translate-x-full md:translate-x-0 transition-transform duration-300 fixed md:relative z-10 w-64 h-full bg-[#008C45] text-white flex flex-col shadow-xl">
+        <div class="p-6 border-b border-white/20 hidden md:block">
+            <h1 class="text-2xl font-bold tracking-wide">🇮🇹 Italiano<br><span class="text-sm font-normal text-gray-100">para el Día a Día</span></h1>
         </div>
         
-        <!-- REMOVED: Botón "¡Empecemos!" -->
+        <div class="px-6 pt-6 pb-2">
+            <!-- Red CTA Button with Heartbeat Animation -->
+            <button onclick="app.navigate('saludos')" class="animate-heartbeat w-full bg-[#CD212A] hover:bg-[#A51A22] text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-all transform hover:scale-105 flex items-center justify-center gap-2 border border-red-800">
+                <span>🚀</span> ¡Empecemos!
+            </button>
+        </div>
 
         <div class="flex-1 overflow-y-auto py-4">
             <ul class="space-y-1">
-                <li><button onclick="app.navigate('home')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors bg-[#588157] font-semibold border-l-4 border-[#D4A373]" data-target="home">🏠 Inicio / Dashboard</button></li>
-                <li><button onclick="app.navigate('saludos')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="saludos">👋 Saludos y Básicos</button></li>
-                <li><button onclick="app.navigate('presentacion')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="presentacion">🤝 Presentaciones</button></li>
-                <li><button onclick="app.navigate('numeros')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="numeros">🔢 Números (1-10)</button></li>
-                <li><button onclick="app.navigate('colores')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="colores">🎨 Colores</button></li>
-                <li><button onclick="app.navigate('animales')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="animales">🐶 Animales y Casa</button></li>
-                <li><button onclick="app.navigate('viajes')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="viajes">✈️ Viajes y Salud</button></li>
-                <li><button onclick="app.navigate('clima')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="clima">☀️ Clima y Tiempo</button></li>
-                <!-- QUIZ NAVIGATION ITEM ADDED -->
-                <li><button onclick="app.navigate('quiz')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#588157] transition-colors border-l-4 border-transparent" data-target="quiz">🧠 Test de Vocabulario</button></li>
+                <!-- Nav items with Red border on active -->
+                <li><button onclick="app.navigate('home')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors bg-[#007038] font-semibold border-l-4 border-[#CD212A]" data-target="home">🏠 Inicio / Dashboard</button></li>
+                <li><button onclick="app.navigate('saludos')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="saludos">👋 Saludos y Básicos</button></li>
+                <li><button onclick="app.navigate('presentacion')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="presentacion">🤝 Presentaciones</button></li>
+                <li><button onclick="app.navigate('numeros')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="numeros">🔢 Números (1-10)</button></li>
+                <li><button onclick="app.navigate('colores')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="colores">🎨 Colores</button></li>
+                <li><button onclick="app.navigate('animales')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="animales">🐶 Animales y Casa</button></li>
+                <li><button onclick="app.navigate('viajes')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="viajes">✈️ Viajes y Salud</button></li>
+                <li><button onclick="app.navigate('clima')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="clima">☀️ Clima y Tiempo</button></li>
+                <li><button onclick="app.navigate('quiz')" class="nav-item w-full text-left px-6 py-3 hover:bg-[#007038] transition-colors border-l-4 border-transparent" data-target="quiz">🧠 Test de Vocabulario</button></li>
             </ul>
         </div>
 
-        <div class="p-6 bg-[#344E41] mt-auto">
-            <p class="text-xs text-[#DAD7CD] mb-2">Progreso de sesión</p>
-            <div class="w-full bg-[#588157] rounded-full h-2.5">
-                <div id="progress-bar" class="bg-[#D4A373] h-2.5 rounded-full" style="width: 0%"></div>
+        <div class="p-6 bg-[#006030] mt-auto border-t border-white/10">
+            <p class="text-xs text-gray-200 mb-2">Progreso de sesión</p>
+            <div class="w-full bg-[#004d26] rounded-full h-2.5 border border-white/10">
+                <div id="progress-bar" class="bg-[#F4F4F4] h-2.5 rounded-full" style="width: 0%"></div> <!-- White bar on dark green -->
             </div>
-            <p class="text-xs text-center mt-2 text-[#DAD7CD]" id="progress-text">0/7 Temas explorados</p>
+            <p class="text-xs text-center mt-2 text-gray-200" id="progress-text">0/7 Temas explorados</p>
         </div>
     </nav>
     <!-- End Sidebar Navigation -->
@@ -120,46 +123,39 @@
         <!-- View: Home / Dashboard -->
         <section id="view-home" class="max-w-4xl mx-auto animate-fade-in">
             <div class="mb-8 text-center md:text-left">
-                <h2 class="text-3xl font-bold text-[#3A5A40] mb-2">Benvenuto! Bienvenido.</h2>
+                <h2 class="text-3xl font-bold text-[#008C45] mb-2">Benvenuto! Bienvenido.</h2>
                 <p class="text-gray-600">Esta aplicación interactiva está diseñada para ayudarte a dominar el vocabulario italiano esencial. Explora las categorías en el menú para comenzar.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <!-- Info Card -->
-                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[#D4A373]">
-                    <h3 class="font-bold text-xl mb-4 text-[#3A5A40]">Cómo usar esta app</h3>
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-[#CD212A]">
+                    <h3 class="font-bold text-xl mb-4 text-[#008C45]">Cómo usar esta app</h3>
                     <ul class="space-y-3 text-sm text-gray-700">
-                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> Navega por los temas usando el menú lateral.</li>
-                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> <strong>Haz clic en las tarjetas</strong> para revelar la frase de ejemplo.</li>
-                        <li class="flex items-start"><span class="mr-2 text-[#D4A373]">➤</span> Practica en voz alta usando la guía fonética simplificada (ej. <em>[cháo]</em>).</li>
-                        <li class="flex items-start font-bold text-[#D4A373]"><span class="mr-2 text-[#D4A373]">➤</span> ¡Haz el **Test de Vocabulario** para saber tu nivel de italiano!</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#CD212A]">➤</span> <strong>Paso 1:</strong> Presiona el botón <strong class="text-[#CD212A]">"¡Empecemos!"</strong> (o "EMPEZAR" en móviles) para iniciar tu primera lección.</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#CD212A]">➤</span> Navega por los temas usando el menú lateral.</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#CD212A]">➤</span> <strong>Haz clic en las tarjetas</strong> para revelar la frase de ejemplo.</li>
+                        <li class="flex items-start"><span class="mr-2 text-[#CD212A]">➤</span> Practica en voz alta usando la guía fonética simplificada (ej. <em>[cháo]</em>).</li>
+                        <li class="flex items-start font-bold text-[#CD212A]"><span class="mr-2 text-[#CD212A]">➤</span> ¡Haz el **Test de Vocabulario** para saber tu nivel de italiano!</li>
                     </ul>
                 </div>
 
-                <!-- Visualization: Content Distribution -->
-                <!-- Visualization & Content Choices: 
-                     Goal: Organize/Inform - Show the user the scope of learning material.
-                     Method: Doughnut Chart (Chart.js).
-                     Interaction: Hover to see topic counts.
-                     Justification: Provides a quick visual summary of the curriculum balance without reading a list.
-                -->
-                <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center">
-                    <h3 class="font-bold text-lg mb-2 text-[#3A5A40]">Composición del Vocabulario</h3>
+                <!-- Visualization -->
+                <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-center border-t-4 border-[#008C45]">
+                    <h3 class="font-bold text-lg mb-2 text-[#008C45]">Composición del Vocabulario</h3>
                     <div class="chart-container">
                         <canvas id="contentChart"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- Call to Action Banner (Updated section: logos and names) -->
-            <div class="bg-[#DAD7CD] rounded-xl p-6 text-center shadow-inner">
-                <h3 class="text-[#3A5A40] font-bold text-lg mb-2">¡Únete a la Comunidad y Sigue Aprendiendo!</h3>
-                <p class="text-sm text-[#344E41] mb-6">Síguenos en redes para más tips y contenido gratuito, o empieza tu curso digital ahora.</p>
+            <!-- Call to Action Banner -->
+            <div class="bg-white rounded-xl p-6 text-center shadow-md border border-gray-200">
+                <h3 class="text-[#008C45] font-bold text-lg mb-2">¡Únete a la Comunidad y Sigue Aprendiendo!</h3>
+                <p class="text-sm text-gray-600 mb-6">Síguenos en redes para más tips y contenido gratuito, o empieza tu curso digital ahora.</p>
                 
                 <div class="flex flex-wrap justify-center gap-6 mb-4">
-                    
                     <div class="flex flex-col items-center">
-                        <!-- Instagram Logo Button (Unicode Icon: Camera) -->
                         <a href="https://www.instagram.com/lexigo2.0/" target="_blank" class="social-btn social-logo-btn bg-pink-600" onclick="return true;">
                             <span class="text-2xl">📷</span>
                         </a>
@@ -167,7 +163,6 @@
                     </div>
 
                     <div class="flex flex-col items-center">
-                        <!-- Facebook Logo Button (Unicode Icon: Thumbs Up) -->
                         <a href="https://www.facebook.com/profile.php?id=61583705050960" target="_blank" class="social-btn social-logo-btn bg-blue-600" onclick="return true;">
                             <span class="text-2xl">👍</span>
                         </a>
@@ -175,7 +170,6 @@
                     </div>
 
                     <div class="flex flex-col items-center">
-                        <!-- TikTok Logo Button (Unicode Icon: Music Note) -->
                         <a href="https://www.tiktok.com/@lexigo2.0" target="_blank" class="social-btn social-logo-btn bg-gray-800" onclick="return true;">
                             <span class="text-2xl">🎵</span>
                         </a>
@@ -183,18 +177,18 @@
                     </div>
                 </div>
 
-                <!-- Digital Course Button (Full Width, Accent Color, with text) -->
-                <a href="https://go.hotmart.com/U103170151V" target="_blank" class="social-btn bg-[#D4A373] w-full text-lg font-bold hover:bg-[#b08d55] mt-4" onclick="return true;">
+                <!-- Digital Course Button (Red for CTA) -->
+                <a href="https://go.hotmart.com/U103170151V" target="_blank" class="social-btn bg-[#CD212A] w-full text-lg font-bold hover:bg-[#A51A22] mt-4" onclick="return true;">
                     <span class="text-xl mr-2">📚</span>
                     Iniciar Curso Digital
                 </a>
             </div>
         </section>
 
-        <!-- View: Cards Template (Content injected via JS) -->
+        <!-- View: Cards Template -->
         <section id="view-cards" class="hidden max-w-5xl mx-auto">
-            <div class="mb-6 border-b border-gray-200 pb-4">
-                <h2 id="section-title" class="text-3xl font-bold text-[#3A5A40]">Título Sección</h2>
+            <div class="mb-6 border-b border-gray-300 pb-4">
+                <h2 id="section-title" class="text-3xl font-bold text-[#008C45]">Título Sección</h2>
                 <p id="section-desc" class="text-gray-600 mt-2">Descripción de la sección.</p>
             </div>
             
@@ -203,16 +197,15 @@
             </div>
         </section>
 
-        <!-- NEW View: Quiz -->
-        <section id="view-quiz" class="hidden max-w-2xl mx-auto p-4 bg-white rounded-xl shadow-lg border-t-4 border-[#3A5A40]">
-            <h2 class="text-3xl font-bold text-[#3A5A40] mb-4 text-center">🧠 Test de Vocabulario</h2>
+        <!-- View: Quiz -->
+        <section id="view-quiz" class="hidden max-w-2xl mx-auto p-4 bg-white rounded-xl shadow-lg border-t-4 border-[#008C45]">
+            <h2 class="text-3xl font-bold text-[#008C45] mb-4 text-center">🧠 Test de Vocabulario</h2>
             <div id="quiz-container">
-                <!-- Quiz content (question/options/results) injected here -->
+                <!-- Quiz content injected here -->
             </div>
             <div class="flex justify-between items-center mt-6">
                 <p id="quiz-status" class="text-sm font-semibold text-gray-600"></p>
-                <!-- NOTE: The Next/Results button is now hidden and advance happens automatically -->
-                <button id="quiz-next-btn" class="hidden bg-[#3A5A40] text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-[#588157] transition-colors">
+                <button id="quiz-next-btn" class="hidden bg-[#008C45] text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-[#007038] transition-colors">
                     Siguiente Pregunta
                 </button>
             </div>
@@ -225,10 +218,6 @@
 
     <!-- JavaScript Logic -->
     <script>
-        // Data Store based on the Source Report
-        // NOTE: The phonetic pronunciation for the phrase is now added to the data structure
-        // as 'frasePron' for each item.
-
         const data = {
             saludos: {
                 title: "Saludos y Expresiones Básicas",
@@ -260,7 +249,6 @@
             numeros: {
                 title: "Números (1-10)",
                 desc: "Esenciales para precios, horas y cantidades. Nota el sonido 'ch' en 'cinque' y 'dieci'.",
-                // MODIFICADO: 'es' ahora contiene la palabra completa en español
                 items: [
                     { it: "Uno", pron: "ú-no", es: "Uno", context: "Para contar", fraseIt: "Vorrei un biglietto, per favore.", fraseEs: "Quisiera un billete, por favor.", frasePron: "vo-réi un bi-yét-to, per fa-vó-re" },
                     { it: "Due", pron: "dú-e", es: "Dos", context: "Para contar", fraseIt: "Un tavolo per due persone.", fraseEs: "Una mesa para dos personas.", frasePron: "un tá-vo-lo per dú-e per-só-ne" },
@@ -325,7 +313,6 @@
             }
         };
 
-        // QUIZ DATA
         function getQuizData() {
             const allVocab = [];
             for (const category in data) {
@@ -334,7 +321,6 @@
                 }
             }
 
-            // Shuffle function (Fisher-Yates)
             function shuffle(array) {
                 let currentIndex = array.length, randomIndex;
                 while (currentIndex != 0) {
@@ -347,59 +333,38 @@
             }
 
             const shuffledVocab = shuffle(allVocab);
-            // Select 10 unique items
             const quizItems = shuffledVocab.slice(0, 10); 
 
             const quizQuestions = quizItems.map(item => {
-                // Correct answer is the Spanish translation
                 const correct = item.es;
-                
-                // Get 2 incorrect options
                 let incorrectOptions = [];
-                // Filter the entire vocabulary pool to exclude the correct answer's Spanish translation
                 const pool = allVocab.filter(v => v.es !== correct);
                 const shuffledPool = shuffle(pool);
                 incorrectOptions = shuffledPool.slice(0, 2).map(v => v.es);
 
-                // Combine and shuffle options (ensure only 3 options total)
                 let options = shuffle([...incorrectOptions, correct]);
-                
-                // Create a question that requires intermediate knowledge (e.g., using the phrase)
                 let questionText = `Traduce la palabra: "${item.it}"`;
                 
-                // 50% chance to make the question harder by asking for the phrase translation
                 if (Math.random() < 0.5 && item.fraseIt && item.fraseEs) {
                      questionText = `Si alguien dice: "${item.fraseIt}", ¿cuál es el significado más cercano?`;
-                     // We must ensure the correct answer is the phrase translation now
                      const correctPhrase = item.fraseEs;
-
-                     // Re-generate incorrect options that are related or distractors in Spanish
                      let distractors = [];
-                     
-                     // Use the simple word translation as one distractor
                      distractors.push(item.es); 
-                     
-                     // Get a random different phrase translation or context from the pool
                      const contextPool = allVocab.filter(v => v.fraseEs !== correctPhrase);
                      const randomDistractor = shuffle(contextPool).slice(0, 1)[0];
                      
                      if (randomDistractor && randomDistractor.fraseEs) {
                          distractors.push(randomDistractor.fraseEs);
                      } else {
-                         // Fallback if no phrase is found
                          distractors.push("No se entiende el contexto");
                      }
                      
-                     // Ensure unique options
                      let uniqueOptions = [...new Set([correctPhrase, ...distractors])].slice(0, 3);
-                     
-                     // If we are missing options, fill with simple distractors
                      while(uniqueOptions.length < 3) {
                         const filler = shuffle(allVocab.filter(v => !uniqueOptions.includes(v.es)))[0].es;
                         if(filler) uniqueOptions.push(filler);
                         else break;
                      }
-
 
                      return {
                         question: questionText,
@@ -409,7 +374,6 @@
 
                 }
 
-                // Default word translation question
                 return {
                     question: questionText,
                     correctAnswer: correct,
@@ -419,7 +383,6 @@
             return quizQuestions;
         }
 
-        // Application State
         const app = {
             currentView: 'home',
             visitedModules: new Set(),
@@ -427,7 +390,7 @@
                 data: [],
                 currentQuestionIndex: 0,
                 score: 0,
-                questionAnswered: false, // Flag to prevent multiple clicks
+                questionAnswered: false,
             },
             
             init: function() {
@@ -457,23 +420,21 @@
             },
 
             navigate: function(target) {
-                // Update Sidebar UI
                 document.querySelectorAll('.nav-item').forEach(btn => {
                     if (btn.dataset.target === target) {
-                        btn.classList.add('bg-[#588157]', 'border-[#D4A373]');
+                        // Active State: Darker Green Background + Red Border
+                        btn.classList.add('bg-[#007038]', 'border-[#CD212A]');
                         btn.classList.remove('border-transparent');
                     } else {
-                        btn.classList.remove('bg-[#588157]', 'border-[#D4A373]');
+                        btn.classList.remove('bg-[#007038]', 'border-[#CD212A]');
                         btn.classList.add('border-transparent');
                     }
                 });
 
-                // Hide all views
                 document.getElementById('view-home').classList.add('hidden');
                 document.getElementById('view-cards').classList.add('hidden');
                 document.getElementById('view-quiz').classList.add('hidden');
                 
-                // Show target view
                 if (target === 'home') {
                     document.getElementById('view-home').classList.remove('hidden');
                 } else if (target === 'quiz') {
@@ -482,13 +443,10 @@
                 } else {
                     document.getElementById('view-cards').classList.remove('hidden');
                     this.renderCards(target);
-                    
-                    // Track Progress
                     this.visitedModules.add(target);
                     this.updateProgress();
                 }
 
-                // Close mobile menu if open
                 const sidebar = document.getElementById('sidebar');
                 if (window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) {
                     sidebar.classList.add('-translate-x-full');
@@ -505,9 +463,8 @@
                 grid.innerHTML = '';
 
                 category.items.forEach(item => {
-                    // Styles for color cards vs standard cards
                     let cardBg = 'bg-white';
-                    let textColor = 'text-[#3A5A40]';
+                    let textColor = 'text-[#008C45]'; // Green text by default
                     let borderColor = 'border-gray-200';
                     let iconHTML = item.icon ? `<div class="text-4xl mb-2">${item.icon}</div>` : '';
                     
@@ -518,7 +475,6 @@
                     }
 
                     const card = document.createElement('div');
-                    // Add event listener to flip the card (using the group-hover utility via JS/Tailwind)
                     card.onclick = function() {
                         this.querySelector('.relative').classList.toggle('group-hover:rotate-y-180');
                         this.querySelector('.relative').classList.toggle('rotate-y-180');
@@ -526,7 +482,6 @@
 
                     card.className = "group h-48 w-full cursor-pointer perspective-1000";
                     
-                    // Flip Card Structure
                     card.innerHTML = `
                         <div class="relative h-full w-full text-center transition-transform duration-500 transform-style-3d shadow-lg rounded-xl border ${borderColor}">
                             
@@ -535,10 +490,10 @@
                                 ${iconHTML}
                                 <h3 class="text-2xl font-bold ${textColor}">${item.it}</h3>
                                 <p class="text-sm font-semibold mt-1 ${item.color && item.text === 'white' ? 'text-white/80' : 'text-gray-600'}">${item.es}</p>
-                                <p class="font-mono text-xs mt-1 text-[#D4A373] uppercase">[${item.pron}]</p>
+                                <p class="font-mono text-xs mt-1 text-[#CD212A] uppercase">[${item.pron}]</p>
                                 
                                 <div class="absolute bottom-2">
-                                    <span class="bg-[#3A5A40] text-white text-xs px-3 py-1 rounded-full shadow-md">
+                                    <span class="bg-[#008C45] text-white text-xs px-3 py-1 rounded-full shadow-md">
                                         Ver Frase
                                     </span>
                                 </div>
@@ -547,16 +502,15 @@
                                 </div>
                             </div>
 
-                            <!-- Back (Hidden by default, shown on click) -->
-                            <div class="absolute inset-0 flex flex-col items-center justify-center backface-hidden rotate-y-180 bg-[#3A5A40] text-white rounded-xl p-4">
-                                <p class="text-xs uppercase tracking-widest text-[#A3B18A] mb-1">Frase de Ejemplo</p>
+                            <!-- Back -->
+                            <div class="absolute inset-0 flex flex-col items-center justify-center backface-hidden rotate-y-180 bg-[#008C45] text-white rounded-xl p-4">
+                                <p class="text-xs uppercase tracking-widest text-green-100 mb-1">Frase de Ejemplo</p>
                                 <p class="text-base italic mb-2 font-light text-center">"${item.fraseIt || item.context}"</p>
                                 
-                                <!-- Phrase Pronunciation -->
-                                <p class="font-mono text-xs mt-1 text-[#D4A373] uppercase">[${item.frasePron || 'Pronunciación no disponible'}]</p>
+                                <p class="font-mono text-xs mt-1 text-[#CD212A] bg-white px-2 py-0.5 rounded uppercase font-bold">[${item.frasePron || '...'}]</p>
                                 
-                                <p class="text-xs uppercase tracking-widest text-[#A3B18A] mt-2 mb-1">(Español)</p>
-                                <p class="text-sm font-semibold text-[#FACC15] text-center">"${item.fraseEs || item.context}"</p>
+                                <p class="text-xs uppercase tracking-widest text-green-100 mt-2 mb-1">(Español)</p>
+                                <p class="text-sm font-semibold text-white text-center">"${item.fraseEs || item.context}"</p>
                             </div>
                         </div>
                     `;
@@ -565,7 +519,7 @@
             },
 
             updateProgress: function() {
-                const total = 7; // Total categories (excluding home and quiz)
+                const total = 7;
                 const current = this.visitedModules.size;
                 const percent = Math.min(100, Math.round((current / total) * 100));
                 
@@ -573,7 +527,6 @@
                 document.getElementById('progress-text').textContent = `${current}/${total} Temas explorados`;
             },
             
-            // --- QUIZ LOGIC ---
             startQuiz: function() {
                 this.quiz.data = getQuizData();
                 this.quiz.currentQuestionIndex = 0;
@@ -591,14 +544,13 @@
                     return;
                 }
                 
-                this.quiz.questionAnswered = false; // Reset lock for new question
+                this.quiz.questionAnswered = false;
 
                 container.innerHTML = `
                     <p class="text-lg font-bold mb-4">Pregunta ${this.quiz.currentQuestionIndex + 1} de ${this.quiz.data.length}</p>
-                    <p class="text-xl mb-6 font-semibold text-[#3A5A40]">${question.question}</p>
+                    <p class="text-xl mb-6 font-semibold text-[#008C45]">${question.question}</p>
                     <div id="quiz-options-container" class="flex flex-col space-y-3">
                         ${question.options.map((option, index) => `
-                            <!-- Onclick now directly calls checkAndAdvance -->
                             <button class="quiz-option" data-option="${option}" onclick="app.checkAndAdvance(this)">
                                 ${option}
                             </button>
@@ -610,9 +562,9 @@
             },
 
             checkAndAdvance: function(element) {
-                if (this.quiz.questionAnswered) return; // Prevent multiple clicks
+                if (this.quiz.questionAnswered) return;
 
-                this.quiz.questionAnswered = true; // Lock the question immediately
+                this.quiz.questionAnswered = true;
                 const selectedAnswer = element.dataset.option;
                 const currentQ = this.quiz.data[this.quiz.currentQuestionIndex];
                 const isCorrect = selectedAnswer === currentQ.correctAnswer;
@@ -621,26 +573,21 @@
                     this.quiz.score++;
                 }
 
-                // Apply visual feedback to ALL options
                 document.querySelectorAll('#quiz-options-container .quiz-option').forEach(opt => {
-                    opt.onclick = null; // Disable further clicks
-                    opt.classList.remove('hover:bg-gray-200', 'bg-gray-100');
+                    opt.onclick = null;
+                    opt.classList.remove('hover:bg-gray-100', 'bg-white');
                     
                     if (opt.dataset.option === currentQ.correctAnswer) {
-                        // Correct answer is always green
-                        opt.classList.add('bg-green-100', 'border-2', 'border-green-500', 'shadow-lg');
+                        opt.classList.add('bg-green-100', 'border-2', 'border-[#008C45]', 'shadow-lg');
                     } else if (opt.dataset.option === selectedAnswer) {
-                        // Incorrect selection is red
-                        opt.classList.add('bg-red-100', 'border-2', 'border-red-500', 'shadow-lg');
+                        opt.classList.add('bg-red-100', 'border-2', 'border-[#CD212A]', 'shadow-lg');
                     } else {
-                        // Unselected options fade out
                         opt.classList.add('bg-gray-50', 'opacity-50'); 
                     }
                 });
                 
                 document.getElementById('quiz-status').textContent = `Puntuación: ${this.quiz.score} (${isCorrect ? '¡Correcto!' : 'Incorrecto'})`;
 
-                // Auto-advance after 1 second
                 setTimeout(() => {
                     this.quiz.currentQuestionIndex++;
                     this.renderQuizQuestion();
@@ -654,27 +601,21 @@
                 const percentage = (finalScore / totalQuestions) * 100;
                 
                 let feedback = '';
-                if (percentage >= 80) {
-                    feedback = '¡Felicidades! Tienes un excelente dominio del vocabulario. ¡Sigue así!';
-                } else if (percentage >= 50) {
-                    feedback = '¡Buen trabajo! Estás en el camino correcto. Revisa las tarjetas que fallaste.';
-                } else {
-                    feedback = 'Necesitas un poco más de práctica. Vuelve a explorar las tarjetas de vocabulario.';
-                }
+                if (percentage >= 80) feedback = '¡Bravissimo! Tienes un excelente dominio del vocabulario.';
+                else if (percentage >= 50) feedback = '¡Bene! Estás en el camino correcto.';
+                else feedback = 'Sigue practicando, pronto lo lograrás.';
 
                 container.innerHTML = `
                     <div class="text-center p-6">
-                        <h3 class="text-3xl font-bold text-[#3A5A40] mb-4">Test Completado</h3>
+                        <h3 class="text-3xl font-bold text-[#008C45] mb-4">Test Completado</h3>
                         <p class="text-2xl mb-4">Tu puntuación final es:</p>
-                        <p class="text-6xl font-extrabold text-[#D4A373]">${finalScore}/${totalQuestions}</p>
+                        <p class="text-6xl font-extrabold text-[#CD212A]">${finalScore}/${totalQuestions}</p>
                         <p class="text-lg text-gray-700 mt-2">(${percentage.toFixed(0)}%)</p>
                         <p class="mt-6 text-xl text-gray-800 font-medium">${feedback}</p>
                         
-                        <!-- Nuevo Llamado a la Acción -->
                         <div class="mt-8 pt-6 border-t border-gray-200">
-                            <h4 class="text-2xl font-bold text-[#D4A373] mb-4">¡Lleva tu italiano al siguiente nivel!</h4>
-                            <p class="text-lg text-gray-700 mb-6">¿Quieres dominar estas palabras y muchas más con fluidez? Nuestro curso digital te espera.</p>
-                            <a href="https://go.hotmart.com/U103170151V" target="_blank" class="block w-full text-center bg-[#D4A373] text-white font-bold py-3 px-6 rounded-lg shadow-xl hover:bg-[#b08d55] transition-colors text-xl">
+                            <h4 class="text-2xl font-bold text-[#008C45] mb-4">¡Lleva tu italiano al siguiente nivel!</h4>
+                            <a href="https://go.hotmart.com/U103170151V" target="_blank" class="block w-full text-center bg-[#CD212A] text-white font-bold py-3 px-6 rounded-lg shadow-xl hover:bg-[#A51A22] transition-colors text-xl">
                                 📚 Iniciar Curso Digital
                             </a>
                         </div>
@@ -688,7 +629,6 @@
                 document.getElementById('quiz-status').textContent = '';
             },
 
-            // Other functions remain the same
             renderChart: function() {
                 const ctx = document.getElementById('contentChart').getContext('2d');
                 
@@ -702,8 +642,9 @@
                         datasets: [{
                             data: counts,
                             backgroundColor: [
-                                '#3A5A40', '#588157', '#A3B18A', '#DAD7CD', 
-                                '#D4A373', '#FAEDCD', '#CCD5AE'
+                                '#008C45', '#009955', '#33a36b', // Greens
+                                '#CD212A', '#D93b44', '#E0555d', // Reds
+                                '#A3A3A3' // Gray filler
                             ],
                             borderWidth: 0
                         }]
@@ -718,13 +659,6 @@
                                     boxWidth: 12,
                                     font: { size: 10 }
                                 }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        return ` ${context.label}: ${context.raw} términos`;
-                                    }
-                                }
                             }
                         }
                     }
@@ -732,12 +666,10 @@
             }
         };
 
-        // Initialize App
         document.addEventListener('DOMContentLoaded', () => {
             app.init();
         });
 
     </script>
-    <!-- CONFIRMATION: NO SVG graphics used (only Unicode/CSS). NO Mermaid JS used. -->
 </body>
 </html>
